@@ -323,9 +323,8 @@ async function removeSignalMessage(groupId, timestamp) {
         // 3. Resolve response on 'end'
         signalClient.on("end", () => {
             try {
-                const responseData = JSON.parse(
-                    Buffer.concat(chunks).toString(),
-                );
+                const rawData = Buffer.concat(chunks).toString().trim();
+                const responseData = JSON.parse(rawData);
                 dtcon.log(
                     "Daemon Response:",
                     JSON.stringify(responseData, null, 2),
@@ -333,7 +332,7 @@ async function removeSignalMessage(groupId, timestamp) {
                 resolve(responseData);
             } catch (parseErr) {
                 dtcon.error(
-                    `Failed to parse JSON response from daemon: ${parseErr.message}`,
+                    `Failed to parse JSON response from daemon: ${parseErr.message}\nRawData: ${rawData}`,
                 );
                 reject(parseErr);
             }
@@ -438,7 +437,7 @@ async function sendSignalMessage(
             cleanUpFile(); // Always wipe the file as soon as the daemon processes it
 
             try {
-                const rawData = Buffer.concat(chunks).toString();
+                const rawData = Buffer.concat(chunks).toString().trim();
                 dtcon.log(`Daemon raw response: ${rawData}`);
 
                 // Split by newline
