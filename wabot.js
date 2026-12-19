@@ -7,6 +7,8 @@ const fs = require("fs");
 const fsprom = fs.promises;
 const net = require("net");
 const crypto = require("crypto");
+const dns = require("node:dns");
+dns.setDefaultResultOrder("ipv4first");
 const STOPRESTARTFILE = "./donotstart";
 
 const { NodeCache } = require("@cacheable/node-cache");
